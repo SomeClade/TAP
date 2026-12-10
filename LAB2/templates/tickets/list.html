@@ -1,0 +1,123 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Все заявки — Журнал обслуживания{% endblock %}
+
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Учёт обслуживания</p>
+      <h1>Все заявки</h1>
+      <p class="page-description">Обращения по оборудованию, неисправностям и техническому обслуживанию.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'tickets:create' %}">Создать заявку</a>
+  </div>
+
+  <section class="panel filter-panel" aria-labelledby="filter-heading">
+    <h2 class="section-heading" id="filter-heading">Поиск и фильтры</h2>
+    {% if filter_form.errors %}
+      <div class="error-summary" role="alert">
+        <p><strong>Не удалось применить фильтры.</strong> Проверьте указанные значения.</p>
+        {{ filter_form.non_field_errors }}
+      </div>
+    {% endif %}
+    <form class="filter-form" action="{% url 'tickets:list' %}" method="get" novalidate>
+      <div class="field search-field{% if filter_form.q.errors %} has-error{% endif %}">
+        <label for="{{ filter_form.q.id_for_label }}">{{ filter_form.q.label }}</label>
+        {{ filter_form.q }}
+        {% if filter_form.q.help_text %}<p class="help-text" id="{{ filter_form.q.auto_id }}_helptext">{{ filter_form.q.help_text }}</p>{% endif %}
+        {{ filter_form.q.errors }}
+      </div>
+      <div class="field status-field{% if filter_form.status.errors %} has-error{% endif %}">
+        <label for="{{ filter_form.status.id_for_label }}">{{ filter_form.status.label }}</label>
+        {{ filter_form.status }}
+        {% if filter_form.status.help_text %}<p class="help-text" id="{{ filter_form.status.auto_id }}_helptext">{{ filter_form.status.help_text }}</p>{% endif %}
+        {{ filter_form.status.errors }}
+      </div>
+      <div class="filter-actions">
+        <button class="button button-primary" type="submit">Найти</button>
+        <a class="button button-secondary" href="{% url 'tickets:list' %}">Сбросить</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel results-panel" aria-labelledby="results-heading">
+    <div class="results-heading">
+      <h2 class="section-heading" id="results-heading">Список заявок</h2>
+      <p class="result-count">Найдено: <strong>{{ total_count }}</strong></p>
+    </div>
+    {% if page_obj %}
+      <p class="table-hint">Таблицу можно прокручивать по горизонтали.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица заявок">
+        <table class="ticket-table">
+          <caption class="visually-hidden">Заявки на обслуживание компьютерной техники, страница {{ page_obj.number }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">№</th>
+              <th scope="col">Заявка</th>
+              <th scope="col">Оборудование</th>
+              <th scope="col">Приоритет</th>
+              <th scope="col">Статус</th>
+              <th scope="col">Создана</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in page_obj %}
+              <tr>
+                <td class="ticket-number">{{ ticket.pk }}</td>
+                <th scope="row" class="ticket-summary">
+                  <span class="ticket-title">{{ ticket.title }}</span>
+                  {% if ticket.description|length > 120 %}
+                    <details class="ticket-details">
+                      <summary><span class="ticket-description">{{ ticket.description|truncatechars:120 }}</span><span class="details-label">Показать полностью</span></summary>
+                      <p class="ticket-full-description">{{ ticket.description }}</p>
+                    </details>
+                  {% else %}
+                    <span class="ticket-description">{{ ticket.description }}</span>
+                  {% endif %}
+                </th>
+                <td class="equipment-cell">{{ ticket.equipment }}</td>
+                <td><span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                <td><span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                <td class="date-cell"><time datetime="{{ ticket.created_at|date:'c' }}">{{ ticket.created_at|date:'d.m.Y' }}<span>{{ ticket.created_at|date:'H:i' }}</span></time></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Страницы списка заявок">
+          <div class="pagination-links">
+            {% if page_obj.has_previous %}
+              <a class="button button-secondary" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">Назад</a>
+            {% else %}
+              <span class="button button-disabled" aria-disabled="true">Назад</span>
+            {% endif %}
+            {% if page_obj.has_next %}
+              <a class="button button-secondary" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">Далее</a>
+            {% else %}
+              <span class="button button-disabled" aria-disabled="true">Далее</span>
+            {% endif %}
+          </div>
+          <p>Страница <strong>{{ page_obj.number }}</strong> из {{ page_obj.paginator.num_pages }}</p>
+        </nav>
+      {% endif %}
+    {% elif filter_form.errors %}
+      <div class="empty-state">
+        <h3>Исправьте параметры поиска</h3>
+        <p>После исправления ошибок повторно нажмите «Найти».</p>
+      </div>
+    {% elif filter_form.q.value or filter_form.status.value %}
+      <div class="empty-state">
+        <h3>По вашему запросу заявок нет</h3>
+        <p>Измените поисковую фразу или выберите другой статус.</p>
+        <a class="button button-secondary" href="{% url 'tickets:list' %}">Показать все заявки</a>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Заявок пока нет</h3>
+        <p>Создайте первую заявку и укажите, какому оборудованию требуется обслуживание.</p>
+        <a class="button button-primary" href="{% url 'tickets:create' %}">Создать заявку</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

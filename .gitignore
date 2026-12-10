@@ -1,0 +1,8 @@
+**/.env
+**/__pycache__/
+**/*.py[cod]
+
+**/tihonov_service_desk_env/
+**/~$*.docx
+**/Thumbs.db
+**/.DS_Store
