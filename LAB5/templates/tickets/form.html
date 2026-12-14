@@ -1,0 +1,50 @@
+{% extends 'tickets/base.html' %}
+
+{% block title %}Новая заявка — Журнал обслуживания{% endblock %}
+
+{% block content %}
+  <div class="form-page">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Учёт обслуживания</p>
+        <h1>Новая заявка</h1>
+        <p class="page-description">Укажите оборудование и опишите проблему. Заявка будет создана со статусом «Новая».</p>
+      </div>
+    </div>
+
+    <section class="panel form-panel" aria-labelledby="form-heading">
+      <h2 class="section-heading" id="form-heading">Данные заявки</h2>
+      <p class="required-note">Поля со знаком <span aria-hidden="true">*</span> обязательны для заполнения.</p>
+      {% if form.errors %}
+        <div class="error-summary" role="alert" aria-labelledby="errors-heading">
+          <h3 id="errors-heading">Не удалось создать заявку</h3>
+          <p>Исправьте ошибки в полях. Введённые данные сохранены в форме.</p>
+          <ul>
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a></li>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form class="ticket-form" action="{% url 'tickets:create' %}" method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form.visible_fields %}
+          <div class="field{% if field.errors %} has-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required-marker" aria-hidden="true">*</span><span class="visually-hidden"> (обязательное поле)</span>{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="help-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Создать заявку</button>
+          <a class="button button-secondary" href="{% url 'tickets:list' %}">Отмена</a>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

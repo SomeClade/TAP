@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Журнал обслуживания{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'tickets/style.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="{% url 'tickets:list' %}">
+        <span class="brand-name">Журнал обслуживания</span>
+        <span class="brand-description">Компьютерная техника</span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="nav-link{% if request.resolver_match.view_name == 'tickets:list' %} is-active{% endif %}" href="{% url 'tickets:list' %}"{% if request.resolver_match.view_name == 'tickets:list' %} aria-current="page"{% endif %}>Все заявки</a>
+        <a class="nav-link{% if request.resolver_match.view_name == 'tickets:create' %} is-active{% endif %}" href="{% url 'tickets:create' %}"{% if request.resolver_match.view_name == 'tickets:create' %} aria-current="page"{% endif %}>Новая заявка</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content" id="main-content" tabindex="-1">
+    {% if messages %}
+      <div class="messages" aria-label="Уведомления">
+        {% for message in messages %}
+          <div class="notice notice-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer container">Учёт заявок на обслуживание компьютерной техники</footer>
+</body>
+</html>

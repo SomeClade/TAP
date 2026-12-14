@@ -1,0 +1,7 @@
+2026-12-14T12:06:33+0300 client_ip=10.0.2.2 "GET /tickets/ HTTP/1.1" 200 10065
+2026-12-14T12:06:33+0300 client_ip=10.0.2.2 "GET /tickets/new/ HTTP/1.1" 200 4247
+2026-12-14T12:06:33+0300 client_ip=10.0.2.2 "GET /static/tickets/style.css HTTP/1.1" 200 11037
+2026-12-14T12:09:02+0300 client_ip=10.0.2.2 "GET /tickets/ HTTP/1.1" 200 10065
+2026-12-14T12:11:47+0300 client_ip=10.0.2.2 "GET /tickets/ HTTP/1.1" 200 10065
+2026-12-14T12:11:47+0300 client_ip=10.0.2.2 "GET /static/tickets/style.css HTTP/1.1" 200 11037
+2026-12-14T12:11:48+0300 client_ip=10.0.2.2 "GET /favicon.ico HTTP/1.1" 404 2502

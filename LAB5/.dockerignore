@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!lab5_settings.py
+!lab5_logging.py
+!templates/
+templates/**
+!templates/tickets/
+!templates/tickets/*.html
+**/__pycache__/
+**/*.py[cod]
+**/.env*

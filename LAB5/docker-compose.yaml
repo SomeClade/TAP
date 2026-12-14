@@ -1,0 +1,32 @@
+services:
+  web:
+    image: someclade/tap-service-desk:lab5
+    container_name: tihonov_lab5
+    env_file: .env
+    environment:
+      HTTP_LOG_DIR: /app/logs
+      HTTP_LOG_FILE: /app/logs/access.log
+    ports:
+      - "8008:8007"
+    volumes:
+      - type: bind
+        source: ./logs
+        target: /app/logs
+      - type: volume
+        source: templates
+        target: /app/templates
+    networks:
+      - Tihonov
+
+volumes:
+  templates:
+    name: tihonov_lab5_templates
+
+networks:
+  Tihonov:
+    name: Tihonov
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.20.14.0/24
+          gateway: 10.20.14.1
