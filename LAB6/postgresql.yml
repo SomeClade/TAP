@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tihonov-db
+  namespace: tihonov-lab6
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tihonov-db
+  template:
+    metadata:
+      labels:
+        app: tihonov-db
+    spec:
+      containers:
+        - name: tihonov-db
+          image: postgres:17.12-trixie
+          args:
+            - postgres
+            - -c
+            - shared_buffers=64MB
+            - -c
+            - max_connections=30
+          env:
+            - name: POSTGRES_USER
+              value: tihonov_lab2
+            - name: POSTGRES_DB
+              value: tihonov_service_desk
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tihonov-private
+                  key: DB_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: postgresql
+              containerPort: 5432
+          volumeMounts:
+            - name: tihonov-db-data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - 127.0.0.1
+                - -U
+                - tihonov_lab2
+                - -d
+                - tihonov_service_desk
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - 127.0.0.1
+                - -U
+                - tihonov_lab2
+                - -d
+                - tihonov_service_desk
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: tihonov-db-data
+          persistentVolumeClaim:
+            claimName: tihonov-db-pvc

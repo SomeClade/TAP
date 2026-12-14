@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tihonov-config
+  namespace: tihonov-lab6
+data:
+  DJANGO_DEBUG: "1"
+  DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,10.0.2.15,tihonov-web"
+  DB_NAME: tihonov_service_desk
+  DB_USER: tihonov_lab2
+  DB_HOST: tihonov-db
+  DB_PORT: "5432"
+  HTTP_LOG_DIR: /app/logs
+  HTTP_LOG_FILE: /app/logs/access.log
