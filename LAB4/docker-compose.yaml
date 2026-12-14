@@ -1,0 +1,6 @@
+services:
+  web:
+    image: someclade/tap-service-desk:lab4
+    container_name: tihonov_lab4
+    network_mode: host
+    env_file: .env
